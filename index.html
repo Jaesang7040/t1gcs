@@ -95,6 +95,7 @@ body.locked .admrow,body.locked #admbox{display:none!important}
 .lf{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.lf .nm{font-weight:700;font-size:15px;overflow-wrap:anywhere}.lf .fbtn{margin-top:0}
 nav .dot2::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:4px;vertical-align:3px}
 .chk{display:flex!important;align-items:center;gap:8px;font-size:14px}.chk input{width:22px;min-height:22px}
+.admrow{flex-wrap:wrap}.who{font-size:13px;font-weight:800;margin-left:auto}.adm{flex-wrap:wrap}#lg-login,#lg-set{display:block}#lg-login[hidden],#lg-set[hidden]{display:none}
 </style>
 </head>
 <body class="locked">
@@ -108,15 +109,26 @@ nav .dot2::after{content:"";display:inline-block;width:7px;height:7px;border-rad
 <button role="tab" data-t="notice" aria-selected="false" id="nav-notice">공지</button>
 <button role="tab" data-t="lib" aria-selected="false">자료실</button>
 </nav>
-<div class="admrow"><span class="msg" id="a-msg" role="status"></span><button class="admlink" id="adm">관리자</button></div>
-<div id="admbox" hidden style="margin:0 0 8px"><div style="display:flex;gap:8px"><input id="apin" type="password" inputmode="numeric" autocomplete="off" placeholder="관리자 PIN" aria-label="관리자 PIN"><button class="primary" id="apin-ok" style="min-height:46px;white-space:nowrap">확인</button></div></div>
+<div class="admrow"><span class="msg" id="a-msg" role="status"></span><span class="who" id="who"></span><button class="admlink" id="mem-btn" hidden>회원 관리</button><button class="admlink" id="adm" hidden>관리자</button><button class="admlink" id="logout">로그아웃</button></div>
 </header>
 
 <div id="pinbox" hidden style="margin:16px 0 0;padding:16px;border:3px solid var(--red);border-radius:8px">
-<label for="pin" style="margin-top:0">팀 PIN</label>
-<div style="display:flex;gap:8px"><input id="pin" type="password" inputmode="numeric" autocomplete="off"><button class="primary" id="pin-ok" style="min-height:46px">확인</button></div>
-<div class="msg" id="pin-msg"></div>
-<p class="hint">처음 한 번만 입력하면 됩니다. PIN은 팀 관리자에게 받으세요.</p>
+<div id="lg-login">
+<label for="lg-id" style="margin-top:0">아이디</label><input id="lg-id" autocomplete="username" autocapitalize="off" spellcheck="false">
+<label for="lg-pw">비밀번호</label><input id="lg-pw" type="password" autocomplete="current-password">
+<button class="primary wide" id="lg-ok">로그인</button>
+<button class="admlink" id="lg-to-set" style="margin-top:12px;text-align:left">처음 접속하거나 비밀번호를 초기화받았나요? 비밀번호 만들기</button>
+</div>
+<div id="lg-set" hidden>
+<label for="st-id" style="margin-top:0">아이디</label><input id="st-id" autocomplete="username" autocapitalize="off" spellcheck="false">
+<label for="st-code">팀 코드</label><input id="st-code" type="password" inputmode="numeric" autocomplete="off">
+<label for="st-pw">새 비밀번호 (4자 이상)</label><input id="st-pw" type="password" autocomplete="new-password">
+<label for="st-pw2">새 비밀번호 확인</label><input id="st-pw2" type="password" autocomplete="new-password">
+<button class="primary wide" id="st-ok">비밀번호 만들고 로그인</button>
+<button class="admlink" id="lg-to-login" style="margin-top:12px">로그인 화면으로</button>
+</div>
+<div class="msg" id="pin-msg" role="status"></div>
+<p class="hint">아이디는 보통 본인 이름입니다. 모르면 관리자에게 물어보세요.</p>
 </div>
 <section class="view" id="v-pm">
 <h2>기본 정보 <span class="sub">PM Sheet (Supply)</span></h2>
@@ -186,6 +198,14 @@ nav .dot2::after{content:"";display:inline-block;width:7px;height:7px;border-rad
 <div class="tools"><input id="lq" type="search" placeholder="자료 이름 검색" aria-label="자료 검색"><select id="lcat" aria-label="분류"></select></div>
 <div class="msg" id="l-msg" role="status"></div>
 <div id="l-list"></div>
+</section>
+<section class="view" id="v-mem" hidden>
+<h2>회원 관리</h2>
+<div class="card"><label for="m-id" style="margin-top:0">아이디</label><input id="m-id" autocapitalize="off" spellcheck="false">
+<div class="g2"><div><label for="m-name">이름</label><input id="m-name"></div><div><label for="m-org">소속</label><input id="m-org" placeholder="예: HYE, 현지"></div></div>
+<button class="primary wide" id="m-add">회원 추가</button></div>
+<div class="msg" id="m-msg" role="status"></div>
+<div id="m-list"></div>
 </section>
 </div>
 
@@ -303,7 +323,7 @@ for(const k of ["p-w1","p-w2","p-loc","p-cls","s-w1","s-w2"])$("#"+k).addEventLi
 
 /* --- tabs --- */
 function tab(t){for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",String(b.dataset.t===t));
-for(const v of ["pm","sop","hist","notice","lib"])$("#v-"+v).hidden=v!==t;$("#pm-bar").hidden=t!=="pm";if(t==="hist")renderList();if(t==="notice")loadNotices(true);if(t==="lib")loadLib()}
+for(const v of ["pm","sop","hist","notice","lib","mem"])$("#v-"+v).hidden=v!==t;$("#pm-bar").hidden=t!=="pm";if(t==="hist")renderList();if(t==="notice")loadNotices(true);if(t==="lib")loadLib();if(t==="mem")loadMembers()}
 $("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)tab(b.dataset.t)});
 
 /* --- storage --- */
@@ -316,11 +336,11 @@ recs=[...outbox.filter(r=>!ids.has(r.id)).map(r=>Object.assign({},r,{pending:tru
 recs.sort((a,b)=>(b.at||"")<(a.at||"")?-1:1);renderList();showMode()}
 /* Google Sheet 연결: Apps Script 배포 후 받은 웹 앱 URL을 아래에 붙여 넣으세요 */
 const API="https://script.google.com/macros/s/AKfycbxgWpERWRzcBdmRN785O25s6g8XCMS3ORJv9vjoinItOe0JUSac1WxmCHm9PaR1i4c7/exec";
-let pin="";try{pin=localStorage.getItem("t1gcs-pin")||""}catch(e){}
+let pin="",token="",me=null;try{token=localStorage.getItem("t1-token")||"";me=JSON.parse(localStorage.getItem("t1-me")||"null");localStorage.removeItem("t1gcs-pin")}catch(e){}
 async function call(body,ms){
 if(!/^https:\/\/script\.google\.com\//.test(API))throw{code:"noapi"};
 const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),ms||20000);
-try{const res=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({pin},body)),signal:ctl.signal});
+try{const res=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({token},body)),signal:ctl.signal});
 const j=await res.json();if(!j.ok)throw{code:j.err||"fail"};return j}finally{clearTimeout(t)}}
 function sheetRow(r){const ts=r.created,at=(r.at||"").replace("T"," ");
 if(r.type==="pm"){const ng=(r.ng||[]).map(itemQ);
@@ -328,21 +348,36 @@ return{sheet:"PM",headers:["ID","점검일시","분류","설비명","위치","�
 row:[r.id,at,r.cls,r.eqp,r.loc,r.w1,r.w2,ng.length,ng.join(" / "),...ITEMS.map(i=>(r.items||{})[i.k]||""),r.note,ts,JSON.stringify(r)]}}
 return{sheet:"SOP",headers:["ID","작업일시","SOP","설비/위치","작업자1","작업자2","작업번호","결과","메모","저장시각","DATA"],
 row:[r.id,at,sopName(r.sop),r.eqp,r.w1,r.w2,r.ref,r.result,r.note,ts,JSON.stringify(r)]}}
-async function flush(){if(flushing||!outbox.length||!pin||!navigator.onLine)return;flushing=true;
+async function flush(){if(flushing||!outbox.length||!token||!navigator.onLine)return;flushing=true;
 for(const r of [...outbox]){
 try{await call(Object.assign({op:"add"},sheetRow(r)));outbox=outbox.filter(x=>x.id!==r.id);saveOB();server.unshift(r)}
-catch(e){if(e&&e.code==="pin")askPin("PIN이 바뀌었습니다. 새 PIN을 입력해 주세요.");break}}
+catch(e){if(e&&(e.code==="auth"||e.code==="pin"))logout("다시 로그인해 주세요.");break}}
 flushing=false;merge();if(!outbox.length)setMode(true,"구글 시트 연결됨")}
-async function load(){if(!pin)return;
-try{const j=await call({op:"list"});server=(j.rows||[]).filter(x=>x&&x.id);setMode(true,"구글 시트 연결됨");merge();flush();loadNotices(false)}
-catch(e){if(e&&e.code==="pin"){askPin("PIN이 맞지 않습니다.");return}setMode(false,e&&e.code==="noapi"?"시트 미연결 — 폰에 저장":"오프라인 — 폰에 저장");merge()}}
+async function load(){if(!token)return;
+try{const j=await call({op:"list"});if(j.me&&j.me.id)setMe(j.me);server=(j.rows||[]).filter(x=>x&&x.id);setMode(true,"구글 시트 연결됨");merge();flush();loadNotices(false)}
+catch(e){if(e&&(e.code==="auth"||e.code==="pin")){logout("다시 로그인해 주세요.");return}setMode(false,e&&e.code==="noapi"?"시트 미연결 — 폰에 저장":"오프라인 — 폰에 저장");merge()}}
 function addRec(r){r.id="r"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);outbox.push(r);saveOB();merge();flush()}
 const savedText=()=>online&&navigator.onLine?"저장됨":"폰에 저장됨 — 신호가 잡히면 자동 업로드";
 window.addEventListener("online",load);setInterval(()=>{if(outbox.length)flush()},30000);
-function askPin(m){document.body.classList.add("locked");$("#pinbox").hidden=false;$("#pin-msg").textContent=m||"";$("#pin").focus()}
-$("#pin-ok").addEventListener("click",async()=>{const v=$("#pin").value.trim();if(!v)return;pin=v;$("#pin-msg").textContent="확인 중…";
-try{await call({op:"ping"});try{localStorage.setItem("t1gcs-pin",v)}catch(e){}$("#pinbox").hidden=true;document.body.classList.remove("locked");load()}
-catch(e){pin="";$("#pin-msg").textContent=e&&e.code==="pin"?"PIN이 맞지 않습니다.":"확인하려면 인터넷 연결이 필요합니다."}});
+function askPin(m){document.body.classList.add("locked");$("#pinbox").hidden=false;$("#pin-msg").textContent=m||"";showSet(false)}
+function showSet(on){$("#lg-login").hidden=on;$("#lg-set").hidden=!on}
+$("#lg-to-set").addEventListener("click",()=>{$("#st-id").value=$("#lg-id").value;showSet(true);$("#pin-msg").textContent=""});
+$("#lg-to-login").addEventListener("click",()=>{showSet(false);$("#pin-msg").textContent=""});
+const ERR={login:"아이디 또는 비밀번호가 맞지 않습니다.",locked:"여러 번 틀려서 15분 동안 잠겼습니다.",nopw:"아직 비밀번호가 없습니다. 아래 '비밀번호 만들기'로 먼저 만들어 주세요.",haspw:"이미 비밀번호가 있습니다. 로그인해 주세요. 잊었으면 관리자에게 초기화를 요청하세요.",code:"팀 코드가 맞지 않습니다.",short:"비밀번호는 4자 이상이어야 합니다."};
+function setMe(m){me=m;try{localStorage.setItem("t1-me",JSON.stringify(m))}catch(e){}meUI()}
+function meUI(){$("#who").textContent=me&&me.name?me.name:"";const isA=!!(me&&me.role==="admin");$("#adm").hidden=!isA;$("#mem-btn").hidden=!(isA&&admin);$("#logout").hidden=!token;
+if(me&&me.name)for(const id of ["p-w1","s-w1"])if(!$("#"+id).value)$("#"+id).value=me.name}
+async function doLogin(op,body){$("#pin-msg").textContent="확인 중…";
+try{const j=await call(Object.assign({op},body));token=j.token;try{localStorage.setItem("t1-token",token)}catch(e){}setMe(j.me);
+for(const id of ["lg-pw","st-pw","st-pw2","st-code"])$("#"+id).value="";$("#pinbox").hidden=true;document.body.classList.remove("locked");$("#pin-msg").textContent="";load()}
+catch(e){$("#pin-msg").textContent=ERR[e&&e.code]||"확인하려면 인터넷 연결이 필요합니다."}}
+$("#lg-ok").addEventListener("click",()=>{const id=$("#lg-id").value.trim(),pw=$("#lg-pw").value;if(!id||!pw){$("#pin-msg").textContent="아이디와 비밀번호를 입력해 주세요.";return}doLogin("login",{id,pw})});
+$("#lg-pw").addEventListener("keydown",e=>{if(e.key==="Enter")$("#lg-ok").click()});
+$("#st-ok").addEventListener("click",()=>{const id=$("#st-id").value.trim(),code=$("#st-code").value.trim(),pw=$("#st-pw").value;
+if(!id||!code||!pw){$("#pin-msg").textContent="모든 칸을 입력해 주세요.";return}if(pw!==$("#st-pw2").value){$("#pin-msg").textContent="새 비밀번호 두 개가 서로 다릅니다.";return}doLogin("setpw",{id,code,pw})});
+function logout(m){const t=token;token="";me=null;admin="";try{localStorage.removeItem("t1-token");localStorage.removeItem("t1-me")}catch(e){}
+if(t)call({op:"logout",token:t}).catch(()=>{});meUI();setMode(false,"로그인 필요");askPin(m)}
+$("#logout").addEventListener("click",()=>logout(""));
 
 $("#p-save").addEventListener("click",async()=>{
 const r={type:"pm",at:$("#p-at").value,cls:$("#p-cls").value,eqp:$("#p-eqp").value.trim(),loc:$("#p-loc").value.trim(),w1:$("#p-w1").value.trim(),w2:$("#p-w2").value.trim(),note:$("#p-note").value.trim(),items:{},created:new Date().toISOString()};
@@ -427,11 +462,24 @@ const MAXF=20*1048576;
 const readB64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=no;r.readAsDataURL(f)});
 let notices=lsGet("t1-notices",[]),libFiles=lsGet("t1-lib",[]),nArmed=null,lArmed=null;
 function amsg(s){$("#a-msg").textContent=s}
-function adminUI(){$("#adm").textContent=admin?"관리자 해제":"관리자";$("#n-form").hidden=!admin;$("#l-form").hidden=!admin;renderList();renderNotices();renderLib()}
-$("#adm").addEventListener("click",()=>{if(admin){admin="";editing=null;armed=nArmed=lArmed=null;amsg("관리자 모드를 껐습니다.");adminUI();return}$("#admbox").hidden=!$("#admbox").hidden;if(!$("#admbox").hidden)$("#apin").focus()});
-$("#apin-ok").addEventListener("click",async()=>{const v=$("#apin").value.trim();if(!v)return;amsg("확인 중…");
-try{await call({op:"admin",admin:v});admin=v;$("#apin").value="";$("#admbox").hidden=true;amsg("관리자 모드: 기록 수정·삭제, 공지·자료 등록·삭제 가능");adminUI()}
-catch(e){amsg(e&&e.code==="admin"?"관리자 PIN이 맞지 않습니다.":"확인하려면 인터넷 연결이 필요합니다.")}});
+function adminUI(){meUI();$("#adm").textContent=admin?"관리자 해제":"관리자";$("#n-form").hidden=!admin;$("#l-form").hidden=!admin;renderList();renderNotices();renderLib()}
+$("#adm").addEventListener("click",()=>{if(admin){admin="";editing=null;armed=nArmed=lArmed=null;amsg("관리자 모드를 껐습니다.");if(!$("#v-mem").hidden)tab("pm")}
+else{if(!me||me.role!=="admin")return;admin="1";amsg("관리자 모드: 기록 수정·삭제, 공지·자료 등록·삭제 가능")}adminUI()});
+/* --- 회원 관리 --- */
+let mems=[],mArmed=null;
+function renderMembers(){
+$("#m-list").innerHTML=mems.length?mems.map(m=>`<div class="lf"><div><div class="nm">${esc(m.name)}${m.role==="admin"?' <span class="tag r">관리자</span>':""}${m.status!=="active"?' <span class="tag">사용 중지됨</span>':""}</div><div class="meta">${esc(m.id)}${m.org?" · "+esc(m.org):""} · ${m.hasPw?"비밀번호 있음":"비밀번호 없음"} · 마지막 접속 ${esc(m.last?fmtAt(m.last):"-")}</div><div class="adm"><button data-mrole="${esc(m.id)}">${m.role==="admin"?"관리자 권한 해제":"관리자 권한 주기"}</button><button data-mstat="${esc(m.id)}">${m.status==="active"?"사용 중지":"다시 사용"}</button><button data-mreset="${esc(m.id)}">비밀번호 초기화</button><button data-mdel="${esc(m.id)}" class="${mArmed===m.id?"arm":""}">${mArmed===m.id?"정말 삭제? 다시 누르면 삭제":"삭제"}</button></div></div></div>`).join(""):`<p class="empty">회원이 없습니다.</p>`}
+async function loadMembers(){$("#m-msg").textContent="불러오는 중…";try{const j=await call({op:"members"});mems=j.rows||[];$("#m-msg").textContent=`회원 ${mems.length}명`;renderMembers()}catch(e){$("#m-msg").textContent="회원 목록을 불러오지 못했습니다."}}
+async function memOp(body,okMsg){$("#m-msg").textContent="처리 중…";try{await call(body);await loadMembers();$("#m-msg").textContent=okMsg;return true}
+catch(e){$("#m-msg").textContent=e&&e.code==="self"?"본인 계정의 관리자 권한이나 사용 상태는 바꿀 수 없습니다.":e&&e.code==="exists"?"이미 있는 아이디입니다.":"처리하지 못했습니다. 인터넷 연결을 확인해 주세요.";return false}}
+$("#mem-btn").addEventListener("click",()=>tab("mem"));
+$("#m-add").addEventListener("click",async()=>{const id=$("#m-id").value.trim();if(!id){$("#m-msg").textContent="아이디를 입력해 주세요.";return}
+if(await memOp({op:"member_add",id,name:$("#m-name").value.trim()||id,org:$("#m-org").value.trim()},"회원을 추가했습니다. 본인이 '비밀번호 만들기'로 첫 접속하면 됩니다."))$("#m-id").value=$("#m-name").value=$("#m-org").value=""});
+$("#m-list").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset,find=id=>mems.find(m=>m.id===id);
+if(d.mrole){const m=find(d.mrole);memOp({op:"member_set",id:m.id,role:m.role==="admin"?"user":"admin"},"권한을 바꿨습니다.")}
+else if(d.mstat){const m=find(d.mstat);memOp({op:"member_set",id:m.id,status:m.status==="active"?"off":"active"},m.status==="active"?"사용을 중지했습니다. 그 사람은 바로 로그아웃됩니다.":"다시 사용할 수 있게 했습니다.")}
+else if(d.mreset)memOp({op:"member_reset",id:d.mreset},"비밀번호를 초기화했습니다. 본인이 '비밀번호 만들기'로 새로 정하면 됩니다.");
+else if(d.mdel){if(mArmed!==d.mdel){mArmed=d.mdel;renderMembers();return}mArmed=null;memOp({op:"member_del",id:d.mdel},"회원을 삭제했습니다.")}});
 /* --- 공지사항 --- */
 const newestAt=()=>notices.reduce((m,n)=>n.at>m?n.at:m,"");
 function seenBadge(){const nw=newestAt();$("#nav-notice").classList.toggle("dot2",!!nw&&nw>lsGet("t1-nseen",""))}
@@ -440,7 +488,7 @@ function renderNotices(){
 const rows=[...notices].sort((a,b)=>(b.top-a.top)||(b.at>a.at?1:-1));
 $("#n-list").innerHTML=rows.length?rows.map(n=>`<div class="nt${n.top?" imp":""}"><h3>${esc(n.title)}</h3><div class="meta">${esc(fmtAt(n.at))}</div>${n.body?`<div class="body">${linkify(n.body)}</div>`:""}${n.fid?`<button class="fbtn" data-fid="${esc(n.fid)}" data-fname="${esc(n.fname)}">첨부 <span>${esc(n.fname)}</span> ${esc(fmtSize(n.size))}</button>`:""}${admin?`<div class="adm"><button data-ndel="${esc(n.id)}" class="${nArmed===n.id?"arm":""}">${nArmed===n.id?"정말 삭제? 다시 누르면 삭제":"공지 삭제"}</button></div>`:""}</div>`).join(""):`<p class="empty">등록된 공지가 없습니다.</p>`;
 seenBadge()}
-async function loadNotices(view){renderNotices();if(view)markSeen();if(!pin)return;
+async function loadNotices(view){renderNotices();if(view)markSeen();if(!token)return;
 try{const j=await call({op:"notices"});notices=j.rows||[];lsSet("t1-notices",notices);renderNotices();if(view){markSeen();$("#n-msg").textContent=""}}
 catch(e){if(view)$("#n-msg").textContent="오프라인 — 마지막으로 받은 공지를 보여줍니다."}}
 $("#n-save").addEventListener("click",async()=>{const m=s=>{$("#n-msg").textContent=s};const title=$("#n-title").value.trim();if(!title){m("제목을 입력해 주세요.");$("#n-title").focus();return}
@@ -458,7 +506,7 @@ const fs=libFiles.filter(f=>(!c||f.cat===c)&&(!q||f.name.toLowerCase().includes(
 if(!fs.length){$("#l-list").innerHTML=`<p class="empty">${libFiles.length?"조건에 맞는 자료가 없습니다.":"등록된 자료가 없습니다."}</p>`;return}
 const by={};for(const f of fs)(by[f.cat]=by[f.cat]||[]).push(f);
 $("#l-list").innerHTML=cats.filter(x=>by[x]).map(x=>`<div class="cat">${esc(x)} · ${by[x].length}</div>`+by[x].sort((a,b)=>a.name.localeCompare(b.name,"ko")).map(f=>`<div class="lf"><div><div class="nm">${esc(f.name)}</div><div class="meta">${esc(fmtSize(f.size))} · ${esc(fmtAt(f.at).slice(0,10))}</div>${admin?`<div class="adm"><button data-ldel="${esc(f.id)}" class="${lArmed===f.id?"arm":""}">${lArmed===f.id?"정말 삭제? 다시 누르면 삭제":"삭제"}</button></div>`:""}</div><button class="fbtn" data-fid="${esc(f.id)}" data-fname="${esc(f.name)}"><span>열기</span></button></div>`).join("")).join("")}
-async function loadLib(){renderLib();if(!pin)return;
+async function loadLib(){renderLib();if(!token)return;
 try{const j=await call({op:"lib"},60000);libFiles=j.files||[];lsSet("t1-lib",libFiles);$("#l-msg").textContent="";renderLib()}
 catch(e){$("#l-msg").textContent="오프라인 — 마지막으로 받은 목록입니다. 파일을 열려면 인터넷이 필요합니다."}}
 $("#lq").addEventListener("input",renderLib);$("#lcat").addEventListener("change",renderLib);
@@ -481,7 +529,7 @@ const ld=e.target.closest("[data-ldel]");if(ld){const id=ld.dataset.ldel;if(lArm
 try{await call({op:"lib_del",admin,id});libFiles=libFiles.filter(f=>f.id!==id);lsSet("t1-lib",libFiles);renderLib();$("#l-msg").textContent="자료를 삭제했습니다. (구글 드라이브 휴지통에 30일간 보관)"}catch(err){renderLib();$("#l-msg").textContent="삭제하지 못했습니다."}}});
 renderNotices();
 restoreDraft();paintPM();merge();
-if(pin){document.body.classList.remove("locked");load()}else{setMode(false,"PIN 입력 필요");askPin()}
+meUI();if(token){document.body.classList.remove("locked");load()}else{setMode(false,"로그인 필요");askPin()}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 /* --- English / 한국어 --- */
 const LANG=(()=>{try{return localStorage.getItem("t1-lang")||"ko"}catch(e){return "ko"}})();
@@ -489,7 +537,8 @@ $("#lang").textContent=LANG==="en"?"한국어":"English";
 $("#lang").addEventListener("click",()=>{try{localStorage.setItem("t1-lang",LANG==="en"?"ko":"en")}catch(e){}location.reload()});
 if(LANG==="en"){
 document.documentElement.lang="en";document.title="T1 GCS Check";const st=document.createElement("style");st.textContent="nav button{font-size:13px!important;white-space:nowrap;letter-spacing:-.01em}";document.head.appendChild(st);
-const D={"T1 GCS 점검 기록":"T1 GCS Check Log","PM 점검":"PM Check","SOP 작업":"SOP Work","이력":"History","공지":"Notices","자료실":"Library",
+const D={"T1 GCS 점검 기록":"T1 GCS Check Log","아이디":"User ID","비밀번호":"Password","로그인":"Log in","처음 접속하거나 비밀번호를 초기화받았나요? 비밀번호 만들기":"First time, or password reset? Create a password","팀 코드":"Team code","새 비밀번호 (4자 이상)":"New password (4+ characters)","새 비밀번호 확인":"Confirm new password","비밀번호 만들고 로그인":"Create password & log in","로그인 화면으로":"Back to log in","아이디는 보통 본인 이름입니다. 모르면 관리자에게 물어보세요.":"Your user ID is usually your name. Ask your supervisor if unsure.","회원 관리":"Members","로그아웃":"Log out","로그인 필요":"Login required","다시 로그인해 주세요.":"Please log in again.","아이디 또는 비밀번호가 맞지 않습니다.":"Wrong user ID or password.","여러 번 틀려서 15분 동안 잠겼습니다.":"Too many tries. Locked for 15 minutes.","아직 비밀번호가 없습니다. 아래 '비밀번호 만들기'로 먼저 만들어 주세요.":"No password yet. Use “Create a password” below first.","이미 비밀번호가 있습니다. 로그인해 주세요. 잊었으면 관리자에게 초기화를 요청하세요.":"You already have a password. Log in, or ask your supervisor to reset it.","팀 코드가 맞지 않습니다.":"Wrong team code.","비밀번호는 4자 이상이어야 합니다.":"Password must be at least 4 characters.","아이디와 비밀번호를 입력해 주세요.":"Enter your user ID and password.","모든 칸을 입력해 주세요.":"Fill in all fields.","새 비밀번호 두 개가 서로 다릅니다.":"The two new passwords don’t match.","이름":"Name","소속":"Team","예: HYE, 현지":"e.g. HYE, Local","회원 추가":"Add member","관리자 권한 해제":"Remove admin","관리자 권한 주기":"Make admin","사용 중지":"Disable","다시 사용":"Enable","사용 중지됨":"Disabled","비밀번호 초기화":"Reset password","회원이 없습니다.":"No members.","불러오는 중…":"Loading…","회원 목록을 불러오지 못했습니다.":"Couldn’t load members.","처리 중…":"Working…","본인 계정의 관리자 권한이나 사용 상태는 바꿀 수 없습니다.":"You can’t change your own admin role or status.","이미 있는 아이디입니다.":"That user ID already exists.","처리하지 못했습니다. 인터넷 연결을 확인해 주세요.":"Couldn’t complete. Check your connection.","아이디를 입력해 주세요.":"Enter a user ID.","회원을 추가했습니다. 본인이 '비밀번호 만들기'로 첫 접속하면 됩니다.":"Member added. They log in first via “Create a password”.","권한을 바꿨습니다.":"Role changed.","사용을 중지했습니다. 그 사람은 바로 로그아웃됩니다.":"Disabled. They are logged out right away.","다시 사용할 수 있게 했습니다.":"Enabled again.","비밀번호를 초기화했습니다. 본인이 '비밀번호 만들기'로 새로 정하면 됩니다.":"Password reset. They set a new one via “Create a password”.","회원을 삭제했습니다.":"Member deleted.",
+"PM 점검":"PM Check","SOP 작업":"SOP Work","이력":"History","공지":"Notices","자료실":"Library",
 "관리자":"Admin","관리자 해제":"Exit admin","관리자 PIN":"Admin PIN","팀 PIN":"Team PIN","확인":"OK",
 "처음 한 번만 입력하면 됩니다. PIN은 팀 관리자에게 받으세요.":"Enter it once on this phone. Get the PIN from your supervisor.",
 "연결 중…":"Connecting…","구글 시트 연결됨":"Connected","오프라인 — 폰에 저장":"Offline — saving on phone","시트 미연결 — 폰에 저장":"Not connected — saving on phone","PIN 입력 필요":"PIN required",
@@ -529,6 +578,8 @@ const D={"T1 GCS 점검 기록":"T1 GCS Check Log","PM 점검":"PM Check","SOP �
 "파일을 받지 못했습니다. 인터넷 연결을 확인해 주세요.":"Couldn’t download. Check your connection.","파일을 열려면 인터넷 연결이 필요합니다.":"Opening files needs internet.","파일이 커서 앱에서 열 수 없습니다. 관리자에게 문의하세요.":"File too large to open in the app. Ask your supervisor."};
 const d=x=>D[x]!=null?D[x]:x;
 const P=[
+[/^회원 (\d+)명$/,m=>`${m[1]} members`],
+[/^(.*) · (비밀번호 있음|비밀번호 없음) · 마지막 접속 (.*)$/,m=>`${m[1]} · ${m[2]==="비밀번호 있음"?"password set":"no password"} · last login ${m[3]}`],
 [/^(\d+)개 항목이 비어 있습니다\. 그대로 저장하려면 다시 누르세요\.$/,m=>`${m[1]} items are empty. Tap again to save anyway.`],
 [/^(저장됨|폰에 저장됨 — 신호가 잡히면 자동 업로드) — (.+?)( · NG (\d+)건)?$/,m=>`${d(m[1])} — ${d(m[2])}${m[4]?` · NG ${m[4]}`:""}`],
 [/^(.+?) · 업로드 대기 (\d+)건$/,m=>`${d(m[1])} · ${m[2]} pending upload`],
