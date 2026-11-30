@@ -100,7 +100,7 @@ nav .dot2::after{content:"";display:inline-block;width:7px;height:7px;border-rad
 <body class="locked">
 <div class="wrap">
 <header>
-<div class="top"><h1>T1 GCS 점검 기록</h1><div class="status"><span class="dot" id="dot"></span><span id="mode">연결 중…</span></div></div>
+<div class="top"><h1>T1 GCS 점검 기록</h1><div class="status"><span class="dot" id="dot"></span><span id="mode">연결 중…</span><button class="admlink" id="lang" style="margin-left:8px;font-weight:700">English</button></div></div>
 <nav role="tablist">
 <button role="tab" data-t="pm" aria-selected="true">PM 점검</button>
 <button role="tab" data-t="sop" aria-selected="false">SOP 작업</button>
@@ -483,6 +483,75 @@ renderNotices();
 restoreDraft();paintPM();merge();
 if(pin){document.body.classList.remove("locked");load()}else{setMode(false,"PIN 입력 필요");askPin()}
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* --- English / 한국어 --- */
+const LANG=(()=>{try{return localStorage.getItem("t1-lang")||"ko"}catch(e){return "ko"}})();
+$("#lang").textContent=LANG==="en"?"한국어":"English";
+$("#lang").addEventListener("click",()=>{try{localStorage.setItem("t1-lang",LANG==="en"?"ko":"en")}catch(e){}location.reload()});
+if(LANG==="en"){
+document.documentElement.lang="en";document.title="T1 GCS Check";const st=document.createElement("style");st.textContent="nav button{font-size:13px!important;white-space:nowrap;letter-spacing:-.01em}";document.head.appendChild(st);
+const D={"T1 GCS 점검 기록":"T1 GCS Check Log","PM 점검":"PM Check","SOP 작업":"SOP Work","이력":"History","공지":"Notices","자료실":"Library",
+"관리자":"Admin","관리자 해제":"Exit admin","관리자 PIN":"Admin PIN","팀 PIN":"Team PIN","확인":"OK",
+"처음 한 번만 입력하면 됩니다. PIN은 팀 관리자에게 받으세요.":"Enter it once on this phone. Get the PIN from your supervisor.",
+"연결 중…":"Connecting…","구글 시트 연결됨":"Connected","오프라인 — 폰에 저장":"Offline — saving on phone","시트 미연결 — 폰에 저장":"Not connected — saving on phone","PIN 입력 필요":"PIN required",
+"PIN이 맞지 않습니다.":"Wrong PIN.","PIN이 바뀌었습니다. 새 PIN을 입력해 주세요.":"The PIN has changed. Enter the new PIN.","확인 중…":"Checking…","확인하려면 인터넷 연결이 필요합니다.":"Internet connection needed to check.",
+"기본 정보":"Basic info","점검 일시":"Date & time","분류":"Category","설비명":"Unit name","위치":"Location","점검자 1":"Inspector 1","점검자 2":"Inspector 2","예: F1CSF_FSL1730C_H04":"e.g. F1CSF_FSL1730C_H04",
+"모두 정상":"All normal","특이사항":"Remarks","이상 내용, 조치 사항 등":"Issues found, actions taken, etc.","기준과 다른 값을 고르면 빨간색으로 표시되고 NG로 집계됩니다.":"Values that differ from normal turn red and count as NG.",
+"점검 저장":"Save check","항목 ·":"items ·",
+"외관 및 기본 상태 점검":"Exterior & basic condition","기타 · 2S":"Other · 2S","Inter-Lock 확인":"Interlock check",
+"SDS·보호구 착용 스티커 부착 상태":"SDS / PPE sticker attached","Unit Door 파손 이상 없음":"Unit door — no damage","Drum Zone Pallet 보호 Support 파손 이상 없음":"Drum zone pallet support — no damage",
+"Main 배기압":"Main exhaust pressure","Vent 배기압":"Vent exhaust pressure","N2 purge 압력값":"N2 purge pressure","CDA 압력값":"CDA pressure",
+"Fitting부 Leak 이상 없음":"Fittings — no leak","구동 Pump":"Running pump","Pump 압력값 (설정값 확인)":"Pump pressure (check setpoint)",
+"Supply Tank 외관 — Pin Hole·부식·Leak 이상 없음":"Supply tank exterior — no pinholes, corrosion or leaks","Flange Fitting부 부식·Leak 이상 없음":"Flange fittings — no corrosion or leak",
+"Level Sensor 감지 상태 (LL~HH) On/Off 정상":"Level sensors (LL–HH) switch on/off normally","Tank A 공급 압력값":"Tank A supply pressure","Tank B 공급 압력값":"Tank B supply pressure","Tank 공급 설정값":"Tank supply setpoint",
+"Level Tree Cable 고정 상태 이상 없음":"Level tree cable secured","Fitting부 I-marking 정상 (수직 이탈 없음)":"Fitting I-marks aligned (no rotation)","Final Filter IN/OUT 차압 (DF)":"Final filter IN/OUT differential pressure (DF)",
+"POU 말단 압력":"POU end pressure","POU 말단 유량":"POU end flow","배관 Fitting부 Leak 이상 없음 (Drain, M/V, A/V)":"Piping fittings — no leak (Drain, M/V, A/V)",
+"이중배관 상태 — 눈관리·파손·변색 이상 없음":"Double-wall piping — labels OK, no damage or discoloration","바닥 Leak Sensor (Red/Green)":"Floor leak sensor (Red/Green)","Unit 외부·주위 Cleaning (2S)":"Unit exterior & surroundings clean (2S)",
+"점등":"Lit","점멸":"Blinking","사용":"In use","미사용":"Not in use","정상":"Normal",
+"Reagent Refill (Titrator 시약 교체)":"Reagent Refill (Titrator reagent change)","Filter Detector(Vent) Sensor Cal·교체":"Filter Detector (Vent) Sensor Cal / Replacement","Waste Off-Load (폐액 반출)":"Waste Off-Load","Sump Pit 점검·청소":"Sump Pit Inspection / Cleaning",
+"SOP 작업 기록":"SOP work record","작업 일시":"Date & time","설비 / 위치":"Unit / location","작업자 1":"Worker 1","작업자 2":"Worker 2","작업자 2 (2인 1조)":"Worker 2 (two-person team)",
+"작업 번호 (i-Scheduler / NSWP, 선택)":"Work no. (i-Scheduler / NSWP, optional)","결과":"Result","메모":"Notes","교체 부품, 측정값, 이상 내용 등":"Parts replaced, readings, issues, etc.","기록 저장":"Save record","SOP 목록은 샘플입니다.":"Sample SOP list.",
+"정상 완료":"Done","중단":"Stopped","완료":"Done",
+"설비, 점검자, 메모 검색":"Search unit, name, notes","검색":"Search","종류":"Type","전체":"All","NG·특이 있음":"NG / issues","CSV 저장":"Save CSV",
+"아직 기록이 없습니다. PM 점검이나 SOP 작업 탭에서 첫 기록을 남겨 보세요.":"No records yet. Add one from the PM Check or SOP Work tab.","조건에 맞는 기록이 없습니다.":"No matching records.",
+"이상 없음":"OK","업로드 대기":"Pending upload","삭제":"Delete","정말 삭제? 다시 누르면 삭제":"Delete? Tap again to confirm","정말 삭제? 다시 누르면 시트에서 삭제":"Delete from sheet? Tap again to confirm",
+"수정":"Edit","일시":"Date & time","설비":"Unit","작업번호":"Work no.","수정 저장":"Save changes","취소":"Cancel",
+"작성 중이던 점검을 불러왔습니다.":"Restored your unfinished check.","점검 일시·설비명·점검자 1을 입력해 주세요.":"Enter date & time, unit name and inspector 1.","작업 일시와 작업자 1은 꼭 입력해 주세요.":"Date & time and worker 1 are required.",
+"저장됨":"Saved","폰에 저장됨 — 신호가 잡히면 자동 업로드":"Saved on phone — uploads when signal returns","일시와 작업자 1은 비울 수 없습니다.":"Date & time and worker 1 can’t be empty.",
+"삭제 중…":"Deleting…","시트에서 삭제했습니다.":"Deleted from the sheet.","삭제하지 못했습니다. 인터넷 연결을 확인해 주세요.":"Couldn’t delete. Check your connection.","수정 중…":"Saving…","수정했습니다.":"Changes saved.","수정하지 못했습니다. 인터넷 연결을 확인해 주세요.":"Couldn’t save. Check your connection.",
+"관리자 모드: 기록 수정·삭제, 공지·자료 등록·삭제 가능":"Admin mode: edit/delete records, post/delete notices and files","관리자 모드를 껐습니다.":"Admin mode off.","관리자 PIN이 맞지 않습니다.":"Wrong admin PIN.",
+"공지 제목":"Title","내용":"Message","링크(https://…)를 넣으면 눌러서 열 수 있습니다":"Links (https://…) become tappable","중요 공지 (맨 위 고정)":"Important (pin to top)","첨부파일 (선택, 20MB 이하)":"Attachment (optional, max 20MB)",
+"공지 등록":"Post notice","등록된 공지가 없습니다.":"No notices yet.","공지 삭제":"Delete notice","오프라인 — 마지막으로 받은 공지를 보여줍니다.":"Offline — showing the last notices received.","제목을 입력해 주세요.":"Enter a title.",
+"첨부파일은 20MB 이하만 올릴 수 있습니다.":"Attachments must be 20MB or less.","첨부파일과 함께 등록 중…":"Posting with attachment…","등록 중…":"Posting…","공지를 등록했습니다.":"Notice posted.","등록하지 못했습니다. 인터넷 연결이나 파일 크기를 확인해 주세요.":"Couldn’t post. Check your connection or file size.",
+"공지를 삭제했습니다.":"Notice deleted.","삭제하지 못했습니다.":"Couldn’t delete.","첨부":"Attachment",
+"예: Slurry, Chemical, 안전교육 (비우면 일반)":"e.g. Slurry, Chemical, Safety (blank = General)","파일 (여러 개 가능, 각 20MB 이하)":"Files (multiple OK, max 20MB each)","자료 올리기":"Upload","자료 이름 검색":"Search file name","자료 검색":"Search files","전체 분류":"All categories",
+"등록된 자료가 없습니다.":"No files yet.","조건에 맞는 자료가 없습니다.":"No matching files.","일반":"General","열기":"Open","오프라인 — 마지막으로 받은 목록입니다. 파일을 열려면 인터넷이 필요합니다.":"Offline — last list received. Opening files needs internet.",
+"올릴 파일을 골라 주세요.":"Choose files to upload.","자료를 삭제했습니다. (구글 드라이브 휴지통에 30일간 보관)":"File deleted (kept in Google Drive trash for 30 days).","파일 받는 중…":"Downloading…",
+"파일을 받지 못했습니다. 인터넷 연결을 확인해 주세요.":"Couldn’t download. Check your connection.","파일을 열려면 인터넷 연결이 필요합니다.":"Opening files needs internet.","파일이 커서 앱에서 열 수 없습니다. 관리자에게 문의하세요.":"File too large to open in the app. Ask your supervisor."};
+const d=x=>D[x]!=null?D[x]:x;
+const P=[
+[/^(\d+)개 항목이 비어 있습니다\. 그대로 저장하려면 다시 누르세요\.$/,m=>`${m[1]} items are empty. Tap again to save anyway.`],
+[/^(저장됨|폰에 저장됨 — 신호가 잡히면 자동 업로드) — (.+?)( · NG (\d+)건)?$/,m=>`${d(m[1])} — ${d(m[2])}${m[4]?` · NG ${m[4]}`:""}`],
+[/^(.+?) · 업로드 대기 (\d+)건$/,m=>`${d(m[1])} · ${m[2]} pending upload`],
+[/^점검값 (\d+)\/(\d+)항목 보기$/,m=>`View values (${m[1]}/${m[2]})`],
+[/^PM 점검 · (.*) — (.*)$/,m=>`PM check · ${m[1]} — ${m[2]}`],
+[/^(\d+)개 자료를 올렸습니다\.$/,m=>`Uploaded ${m[1]} file(s).`],
+[/^올리는 중… \((\d+)\/(\d+)\) (.*)$/,m=>`Uploading… (${m[1]}/${m[2]}) ${m[3]}`],
+[/^(\d+)개 올림\. /,m=>`${m[1]} uploaded. The rest failed. Check your connection or file size.`],
+[/^(.+): 20MB 이하만 올릴 수 있습니다\.$/,m=>`${m[1]}: max 20MB per file.`],
+[/^(.+) · 기준 (.+)$/,m=>`Normal: ${d(m[2])}`],
+[/^기준 (.+)$/,m=>`Normal: ${d(m[1])}`],
+[/^(.+) · (\d+)$/,m=>D[m[1]]!=null?`${D[m[1]]} · ${m[2]}`:null],
+[/^(.+) — (.+)$/,m=>D[m[1]]!=null?`${D[m[1]]} — ${m[2]}`:null],
+[/^(.+): (.+)$/,m=>D[m[1]]!=null?`${D[m[1]]}: ${d(m[2])}`:null]];
+const KO=/[가-힣]/;
+const tr=s=>{const t=s.trim();if(!t||!KO.test(t))return null;let r=D[t];if(r==null)for(const[re,f]of P){const m=t.match(re);if(m){r=f(m);if(r!=null)break}}return r==null?null:s.replace(t,r)};
+const fix=n=>{if(n.nodeType===3){const r=tr(n.nodeValue);if(r!=null&&r!==n.nodeValue)n.nodeValue=r;return}
+if(n.nodeType!==1)return;const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;const ts=[];while(t=w.nextNode())ts.push(t);ts.forEach(fix);
+for(const el of [n,...n.querySelectorAll("[placeholder],[aria-label]")])for(const a of ["placeholder","aria-label"]){const v=el.getAttribute&&el.getAttribute(a);if(v){const r=tr(v);if(r!=null)el.setAttribute(a,r)}}};
+fix(document.body);
+new MutationObserver(ms=>{for(const m of ms){if(m.type==="characterData")fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+}
+
 }
 </script>
 </body>
