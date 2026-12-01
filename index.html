@@ -339,7 +339,7 @@ function savePrefs(){try{const p={};for(const k of ["p-w1","p-w2","p-loc","p-cls
 for(const k of ["p-w1","p-w2","p-loc","p-cls","s-w1","s-w2"])$("#"+k).addEventListener("change",savePrefs);
 
 /* --- tabs --- */
-function leakMode(on){$("#p-cls").parentNode.hidden=on;$("label[for=p-eqp]").textContent=on?"대상 Tank":"설비명";$("label[for=p-loc]").textContent=on?"Area":"위치";$("#p-eqp").placeholder=on?"예: H2SO4 MQC TK":"예: F1CSF_FSL1730C_H04";$("#p-loc").placeholder=on?"A / B / FAB":"";
+function leakMode(on){$("#p-cls").parentNode.hidden=on;$("#p-eqp").parentNode.hidden=on;$("label[for=p-loc]").textContent=on?"Area":"위치";$("#p-eqp").placeholder=on?"설비명 직접 입력":"예: F1CSF_FSL1730C_H04";$("#p-loc").placeholder=on?"A / B / FAB":"";
 if(on){if(CLS!=="Leak")pmCls=CLS;if(CLS!=="Leak")setCls("Leak")}else if(CLS==="Leak")setCls(pmCls)}
 function tab(t){for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",String(b.dataset.t===t));const v0=t==="leak"?"pm":t;
 for(const v of ["pm","sop","hist","notice","lib","mem"])$("#v-"+v).hidden=v!==v0;$("#pm-bar").hidden=v0!=="pm";if(v0==="pm")leakMode(t==="leak");if(t==="hist")renderList();if(t==="notice")loadNotices(true);if(t==="lib")loadLib();if(t==="mem")loadMembers()}
@@ -402,11 +402,12 @@ $("#p-save").addEventListener("click",async()=>{
 const r={type:"pm",at:$("#p-at").value,cls:CLS,eqp:$("#p-eqp").value.trim(),loc:$("#p-loc").value.trim(),w1:$("#p-w1").value.trim(),w2:$("#p-w2").value.trim(),note:$("#p-note").value.trim(),items:{},ver:2,created:new Date().toISOString()};
 for(const it of ITEMS)if(vals[it.k])r.items[it.k]=vals[it.k];
 r.ng=ITEMS.filter(it=>isNg(it,r.items[it.k])).map(it=>it.k);
-if(!r.at||!r.eqp||!r.w1){$("#p-msg").textContent="점검 일시·설비명·점검자 1을 입력해 주세요.";(!r.eqp?$("#p-eqp"):!r.w1?$("#p-w1"):$("#p-at")).focus();return}
+if(CLS==="Leak")r.eqp="";
+if(!r.at||(!r.eqp&&CLS!=="Leak")||!r.w1){$("#p-msg").textContent=CLS==="Leak"?"점검 일시·점검자 1을 입력해 주세요.":"점검 일시·설비명·점검자 1을 입력해 주세요.";(!r.eqp&&CLS!=="Leak"?$("#p-eqp"):!r.w1?$("#p-w1"):$("#p-at")).focus();return}
 const miss=ITEMS.length-Object.keys(r.items).length;
 if(miss&&$("#p-save").dataset.ok!=="1"){$("#p-save").dataset.ok="1";$("#p-msg").textContent=`${miss}개 항목이 비어 있습니다. 그대로 저장하려면 다시 누르세요.`;return}
 $("#p-save").dataset.ok="";
-addRec(r);savePrefs();$("#p-msg").textContent=`${savedText()} — ${r.eqp}${r.ng.length?` · NG ${r.ng.length}건`:""}`;resetPM();$("#p-eqp").value="";scrollTo({top:0});
+addRec(r);savePrefs();$("#p-msg").textContent=`${savedText()} — ${r.eqp||"Leak 점검"}${r.ng.length?` · NG ${r.ng.length}건`:""}`;resetPM();$("#p-eqp").value="";scrollTo({top:0});
 });
 $("#s-save").addEventListener("click",async()=>{
 const r={type:"sop",sop:$("#s-sop").value,at:$("#s-at").value,eqp:$("#s-eqp").value.trim(),w1:$("#s-w1").value.trim(),w2:$("#s-w2").value.trim(),ref:$("#s-ref").value.trim(),result:sres,note:$("#s-note").value.trim(),created:new Date().toISOString()};
@@ -440,7 +441,7 @@ $("#list").innerHTML=rows.length?rows.map(r=>{
 const [d,h]=(r.at||"").split("T");const who=[r.w1,r.w2].filter(Boolean).map(esc).join(" · ");
 let title,tag="",extra="";
 if(r.type==="pm"){
-const ng=r.ng||[];title=r.cls==="Leak"?`Leak 점검 — ${esc(r.eqp)}`:`PM 점검 · ${esc(r.cls||"")} — ${esc(r.eqp)}`;
+const ng=r.ng||[];title=r.cls==="Leak"?`Leak 점검${r.eqp||r.loc?" — "+esc(r.eqp||r.loc):""}`:`PM 점검 · ${esc(r.cls||"")} — ${esc(r.eqp)}`;
 tag=ng.length?`<span class="tag r">NG ${ng.length}</span>`:`<span class="tag">이상 없음</span>`;
 if(ng.length)extra+=`<div class="ngl">${ng.map(k=>esc(itemQ(k))+": "+esc(r.items[k])).join("<br>")}</div>`;
 const its=r.items||{},IT=itemsOf(r);extra+=`<details><summary>점검값 ${Object.keys(its).length}/${IT.length}항목 보기</summary><table>${IT.filter(i=>its[i.k]).map(i=>`<tr><td>${esc(lbl(i))}</td><td>${esc(its[i.k])}${i.unit?" "+esc(i.unit):""}</td></tr>`).join("")}</table></details>`;
@@ -452,7 +453,7 @@ ${r.pending?`<button class="del${armed===r.id?" arm":""}" data-id="${esc(r.id)}"
 :`<li class="empty">${recs.length?"조건에 맞는 기록이 없습니다.":"아직 기록이 없습니다. PM 점검 탭에서 첫 기록을 남겨 보세요."}</li>`;
 const uniq=a=>[...new Set(a.filter(Boolean))];
 $("#names").innerHTML=uniq(recs.flatMap(r=>[r.w1,r.w2])).map(n=>`<option value="${esc(n)}">`).join("");
-$("#eqps").innerHTML=uniq([...recs.map(r=>r.eqp),...TANKS]).map(n=>`<option value="${esc(n)}">`).join("");
+$("#eqps").innerHTML=uniq(recs.map(r=>r.eqp)).map(n=>`<option value="${esc(n)}">`).join("");
 }
 $("#q").addEventListener("input",renderList);$("#ft").addEventListener("change",renderList);
 $("#list").addEventListener("click",async e=>{if(await adminClick(e))return;const b=e.target.closest(".del");if(!b)return;const id=b.dataset.id;
@@ -557,7 +558,7 @@ $("#lang").addEventListener("click",()=>{try{localStorage.setItem("t1-lang",LANG
 if(LANG==="en"){
 document.documentElement.lang="en";document.title="HYE T1 Maintenance Check";const st=document.createElement("style");st.textContent="nav button{font-size:13px!important;white-space:nowrap;letter-spacing:-.01em}";document.head.appendChild(st);
 const D={"HYE T1 유지보수 점검":"HYE T1 Maintenance Check","아이디":"User ID","비밀번호":"Password","로그인":"Log in","처음 접속하거나 비밀번호를 초기화받았나요? 비밀번호 만들기":"First time, or password reset? Create a password","팀 코드":"Team code","새 비밀번호 (4자 이상)":"New password (4+ characters)","새 비밀번호 확인":"Confirm new password","비밀번호 만들고 로그인":"Create password & log in","로그인 화면으로":"Back to log in","아이디는 보통 본인 이름입니다. 모르면 관리자에게 물어보세요.":"Your user ID is usually your name. Ask your supervisor if unsure.","회원 관리":"Members","로그아웃":"Log out","로그인 필요":"Login required","다시 로그인해 주세요.":"Please log in again.","아이디 또는 비밀번호가 맞지 않습니다.":"Wrong user ID or password.","여러 번 틀려서 15분 동안 잠겼습니다.":"Too many tries. Locked for 15 minutes.","아직 비밀번호가 없습니다. 아래 '비밀번호 만들기'로 먼저 만들어 주세요.":"No password yet. Use “Create a password” below first.","이미 비밀번호가 있습니다. 로그인해 주세요. 잊었으면 관리자에게 초기화를 요청하세요.":"You already have a password. Log in, or ask your supervisor to reset it.","팀 코드가 맞지 않습니다.":"Wrong team code.","비밀번호는 4자 이상이어야 합니다.":"Password must be at least 4 characters.","아이디와 비밀번호를 입력해 주세요.":"Enter your user ID and password.","모든 칸을 입력해 주세요.":"Fill in all fields.","새 비밀번호 두 개가 서로 다릅니다.":"The two new passwords don’t match.","이름":"Name","소속":"Team","예: HYE, 현지":"e.g. HYE, Local","회원 추가":"Add member","관리자 권한 해제":"Remove admin","관리자 권한 주기":"Make admin","사용 중지":"Disable","다시 사용":"Enable","사용 중지됨":"Disabled","비밀번호 초기화":"Reset password","회원이 없습니다.":"No members.","불러오는 중…":"Loading…","회원 목록을 불러오지 못했습니다.":"Couldn’t load members.","처리 중…":"Working…","본인 계정의 관리자 권한이나 사용 상태는 바꿀 수 없습니다.":"You can’t change your own admin role or status.","이미 있는 아이디입니다.":"That user ID already exists.","처리하지 못했습니다. 인터넷 연결을 확인해 주세요.":"Couldn’t complete. Check your connection.","아이디를 입력해 주세요.":"Enter a user ID.","회원을 추가했습니다. 본인이 '비밀번호 만들기'로 첫 접속하면 됩니다.":"Member added. They log in first via “Create a password”.","권한을 바꿨습니다.":"Role changed.","사용을 중지했습니다. 그 사람은 바로 로그아웃됩니다.":"Disabled. They are logged out right away.","다시 사용할 수 있게 했습니다.":"Enabled again.","비밀번호를 초기화했습니다. 본인이 '비밀번호 만들기'로 새로 정하면 됩니다.":"Password reset. They set a new one via “Create a password”.","회원을 삭제했습니다.":"Member deleted.",
-"PM 점검":"PM Check","Leak 점검":"Leak Check","대상 Tank":"Target tank","Leak 점검 — ":"Leak Check — ","SOP 작업":"SOP Work","이력":"History","공지":"Notices","자료실":"Library",
+"PM 점검":"PM Check","Leak 점검":"Leak Check","점검 일시·점검자 1을 입력해 주세요.":"Enter the date & time and Inspector 1.","Leak 점검 — ":"Leak Check — ","SOP 작업":"SOP Work","이력":"History","공지":"Notices","자료실":"Library",
 "관리자":"Admin","관리자 해제":"Exit admin","관리자 PIN":"Admin PIN","팀 PIN":"Team PIN","확인":"OK",
 "처음 한 번만 입력하면 됩니다. PIN은 팀 관리자에게 받으세요.":"Enter it once on this phone. Get the PIN from your supervisor.",
 "연결 중…":"Connecting…","구글 시트 연결됨":"Connected","오프라인 — 폰에 저장":"Offline — saving on phone","시트 미연결 — 폰에 저장":"Not connected — saving on phone","PIN 입력 필요":"PIN required",
