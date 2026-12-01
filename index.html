@@ -82,7 +82,7 @@ body.locked nav,body.locked .view,body.locked #pm-bar{display:none!important}
 #pin-ok{white-space:nowrap}
 .adm{display:flex;gap:14px}.adm button{background:none;border:0;font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:32px;color:var(--mut)}.adm .arm{color:var(--red);font-weight:800}
 .edit{display:grid;gap:4px;margin-top:8px;padding:12px;border:1.5px solid var(--line);border-radius:6px}.edit label{margin:6px 0 4px}.edit .row{display:flex;gap:8px;margin-top:8px}
-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}@media(max-width:430px){nav button{font-size:14px}}
+nav{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media(max-width:430px){nav button{font-size:14px}}
 .admrow{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:4px;min-height:32px}.admrow .msg{margin:0;flex:1;font-size:13px}
 .admlink{background:none;border:0;color:var(--mut);font-size:13px;text-decoration:underline;cursor:pointer;min-height:32px;padding:0}
 body.locked .admrow,body.locked #admbox{display:none!important}
@@ -107,7 +107,6 @@ nav .dot2::after{content:"";display:inline-block;width:7px;height:7px;border-rad
 <div class="top"><h1>T1 GCS 점검 기록</h1><div class="status"><span class="dot" id="dot"></span><span id="mode">연결 중…</span><button class="admlink" id="lang" style="margin-left:8px;font-weight:700">English</button></div></div>
 <nav role="tablist">
 <button role="tab" data-t="pm" aria-selected="true">PM 점검</button>
-<button role="tab" data-t="sop" aria-selected="false">SOP 작업</button>
 <button role="tab" data-t="hist" aria-selected="false">이력</button>
 <button role="tab" data-t="notice" aria-selected="false" id="nav-notice">공지</button>
 <button role="tab" data-t="lib" aria-selected="false">자료실</button>
@@ -175,7 +174,7 @@ nav .dot2::after{content:"";display:inline-block;width:7px;height:7px;border-rad
 <section class="view" id="v-hist" hidden>
 <div class="tools">
 <input id="q" type="search" placeholder="설비, 점검자, 메모 검색" aria-label="검색">
-<select id="ft" aria-label="종류"><option value="">전체</option><option value="pm">PM 점검</option><option value="sop">SOP 작업</option><option value="ng">NG·특이 있음</option></select>
+<select id="ft" aria-label="종류"><option value="">전체</option><option value="pm">PM 점검</option><option value="ng">NG·특이 있음</option></select>
 <button class="ghost" id="csv">CSV 저장</button>
 </div>
 <div class="msg" id="h-msg" role="status"></div>
@@ -445,7 +444,7 @@ return `<li class="rec"><div class="when num"><div class="d">${esc((d||"").slice
 <div><div class="ttl">${title}${tag}${r.pending?`<span class="tag" style="color:var(--mut)">업로드 대기</span>`:""}</div><div class="meta">${who}${r.loc?" · "+esc(r.loc):""}${r.ref?" · #"+esc(r.ref):""}</div>
 ${extra}${r.note?`<div class="note">${esc(r.note)}</div>`:""}
 ${r.pending?`<button class="del${armed===r.id?" arm":""}" data-id="${esc(r.id)}">${armed===r.id?"정말 삭제? 다시 누르면 삭제":"삭제"}</button>`:admin?`<div class="adm"><button data-ed="${esc(r.id)}">수정</button><button data-rm="${esc(r.id)}" class="${armed===r.id?"arm":""}">${armed===r.id?"정말 삭제? 다시 누르면 시트에서 삭제":"삭제"}</button></div>${editing===r.id?editForm(r):""}`:""}</div></li>`}).join("")
-:`<li class="empty">${recs.length?"조건에 맞는 기록이 없습니다.":"아직 기록이 없습니다. PM 점검이나 SOP 작업 탭에서 첫 기록을 남겨 보세요."}</li>`;
+:`<li class="empty">${recs.length?"조건에 맞는 기록이 없습니다.":"아직 기록이 없습니다. PM 점검 탭에서 첫 기록을 남겨 보세요."}</li>`;
 const uniq=a=>[...new Set(a.filter(Boolean))];
 $("#names").innerHTML=uniq(recs.flatMap(r=>[r.w1,r.w2])).map(n=>`<option value="${esc(n)}">`).join("");
 $("#eqps").innerHTML=uniq(recs.map(r=>r.eqp)).map(n=>`<option value="${esc(n)}">`).join("");
@@ -576,7 +575,7 @@ const D={"T1 GCS 점검 기록":"T1 GCS Check Log","아이디":"User ID","비밀
 "작업 번호 (i-Scheduler / NSWP, 선택)":"Work no. (i-Scheduler / NSWP, optional)","결과":"Result","메모":"Notes","교체 부품, 측정값, 이상 내용 등":"Parts replaced, readings, issues, etc.","기록 저장":"Save record","SOP 목록은 샘플입니다.":"Sample SOP list.",
 "정상 완료":"Done","중단":"Stopped","완료":"Done",
 "설비, 점검자, 메모 검색":"Search unit, name, notes","검색":"Search","종류":"Type","전체":"All","NG·특이 있음":"NG / issues","CSV 저장":"Save CSV",
-"아직 기록이 없습니다. PM 점검이나 SOP 작업 탭에서 첫 기록을 남겨 보세요.":"No records yet. Add one from the PM Check or SOP Work tab.","조건에 맞는 기록이 없습니다.":"No matching records.",
+"아직 기록이 없습니다. PM 점검 탭에서 첫 기록을 남겨 보세요.":"No records yet. Add one from the PM Check tab.","조건에 맞는 기록이 없습니다.":"No matching records.",
 "이상 없음":"OK","업로드 대기":"Pending upload","삭제":"Delete","정말 삭제? 다시 누르면 삭제":"Delete? Tap again to confirm","정말 삭제? 다시 누르면 시트에서 삭제":"Delete from sheet? Tap again to confirm",
 "수정":"Edit","일시":"Date & time","설비":"Unit","작업번호":"Work no.","수정 저장":"Save changes","취소":"Cancel",
 "작성 중이던 점검을 불러왔습니다.":"Restored your unfinished check.","점검 일시·설비명·점검자 1을 입력해 주세요.":"Enter date & time, unit name and inspector 1.","작업 일시와 작업자 1은 꼭 입력해 주세요.":"Date & time and worker 1 are required.",
