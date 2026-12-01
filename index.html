@@ -339,7 +339,7 @@ function savePrefs(){try{const p={};for(const k of ["p-w1","p-w2","p-loc","p-cls
 for(const k of ["p-w1","p-w2","p-loc","p-cls","s-w1","s-w2"])$("#"+k).addEventListener("change",savePrefs);
 
 /* --- tabs --- */
-function leakMode(on){$("#p-cls").parentNode.hidden=on;$("#p-eqp").parentNode.hidden=on;$("label[for=p-loc]").textContent=on?"Area":"위치";$("#p-eqp").placeholder=on?"설비명 직접 입력":"예: F1CSF_FSL1730C_H04";$("#p-loc").placeholder=on?"A / B / FAB":"";
+function leakMode(on){$("#p-cls").parentNode.hidden=on;$("#p-loc").parentNode.hidden=on;if(on)$("#p-eqp").removeAttribute("list");else $("#p-eqp").setAttribute("list","eqps");$("label[for=p-loc]").textContent=on?"Area":"위치";$("#p-eqp").placeholder=on?"설비명 직접 입력":"예: F1CSF_FSL1730C_H04";$("#p-loc").placeholder=on?"A / B / FAB":"";
 if(on){if(CLS!=="Leak")pmCls=CLS;if(CLS!=="Leak")setCls("Leak")}else if(CLS==="Leak")setCls(pmCls)}
 function tab(t){for(const b of document.querySelectorAll("nav button"))b.setAttribute("aria-selected",String(b.dataset.t===t));const v0=t==="leak"?"pm":t;
 for(const v of ["pm","sop","hist","notice","lib","mem"])$("#v-"+v).hidden=v!==v0;$("#pm-bar").hidden=v0!=="pm";if(v0==="pm")leakMode(t==="leak");if(t==="hist")renderList();if(t==="notice")loadNotices(true);if(t==="lib")loadLib();if(t==="mem")loadMembers()}
@@ -402,8 +402,8 @@ $("#p-save").addEventListener("click",async()=>{
 const r={type:"pm",at:$("#p-at").value,cls:CLS,eqp:$("#p-eqp").value.trim(),loc:$("#p-loc").value.trim(),w1:$("#p-w1").value.trim(),w2:$("#p-w2").value.trim(),note:$("#p-note").value.trim(),items:{},ver:2,created:new Date().toISOString()};
 for(const it of ITEMS)if(vals[it.k])r.items[it.k]=vals[it.k];
 r.ng=ITEMS.filter(it=>isNg(it,r.items[it.k])).map(it=>it.k);
-if(CLS==="Leak")r.eqp="";
-if(!r.at||(!r.eqp&&CLS!=="Leak")||!r.w1){$("#p-msg").textContent=CLS==="Leak"?"점검 일시·점검자 1을 입력해 주세요.":"점검 일시·설비명·점검자 1을 입력해 주세요.";(!r.eqp&&CLS!=="Leak"?$("#p-eqp"):!r.w1?$("#p-w1"):$("#p-at")).focus();return}
+if(CLS==="Leak")r.loc="";
+if(!r.at||!r.eqp||!r.w1){$("#p-msg").textContent="점검 일시·설비명·점검자 1을 입력해 주세요.";(!r.eqp?$("#p-eqp"):!r.w1?$("#p-w1"):$("#p-at")).focus();return}
 const miss=ITEMS.length-Object.keys(r.items).length;
 if(miss&&$("#p-save").dataset.ok!=="1"){$("#p-save").dataset.ok="1";$("#p-msg").textContent=`${miss}개 항목이 비어 있습니다. 그대로 저장하려면 다시 누르세요.`;return}
 $("#p-save").dataset.ok="";
@@ -441,7 +441,7 @@ $("#list").innerHTML=rows.length?rows.map(r=>{
 const [d,h]=(r.at||"").split("T");const who=[r.w1,r.w2].filter(Boolean).map(esc).join(" · ");
 let title,tag="",extra="";
 if(r.type==="pm"){
-const ng=r.ng||[];title=r.cls==="Leak"?`Leak 점검${r.eqp||r.loc?" — "+esc(r.eqp||r.loc):""}`:`PM 점검 · ${esc(r.cls||"")} — ${esc(r.eqp)}`;
+const ng=r.ng||[];title=r.cls==="Leak"?`Leak 점검 — ${esc(r.eqp||r.loc||"")}`:`PM 점검 · ${esc(r.cls||"")} — ${esc(r.eqp)}`;
 tag=ng.length?`<span class="tag r">NG ${ng.length}</span>`:`<span class="tag">이상 없음</span>`;
 if(ng.length)extra+=`<div class="ngl">${ng.map(k=>esc(itemQ(k))+": "+esc(r.items[k])).join("<br>")}</div>`;
 const its=r.items||{},IT=itemsOf(r);extra+=`<details><summary>점검값 ${Object.keys(its).length}/${IT.length}항목 보기</summary><table>${IT.filter(i=>its[i.k]).map(i=>`<tr><td>${esc(lbl(i))}</td><td>${esc(its[i.k])}${i.unit?" "+esc(i.unit):""}</td></tr>`).join("")}</table></details>`;
